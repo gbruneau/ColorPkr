@@ -1,5 +1,6 @@
 import { Tool } from '../tool.js';
 import { Color, ColorCard, ColorContext } from '../colorCard/colorCard.js';
+import { PaletteFormats } from './paletteFormats.js';
 import toolBtIcon from './open.png';
 import './file.css';
 
@@ -13,7 +14,7 @@ class OpenTool extends Tool {
         <h2>Open Palette</h2>
         <form action="" id="formOpen">
             <div>
-                <input type="file" id="inFile" name="inFile" accept=".json" />
+                <input type="file" id="inFile" name="inFile" accept=".json,.gpl" />
             </div>
             <div>
                 <input type="button" id="btCancelOpen" value="Cancel" />
@@ -32,25 +33,15 @@ class OpenTool extends Tool {
             const file = inFile.files[0];
             const reader = new FileReader();
             reader.onload = (e) => {
-                const json = JSON.parse(e.target.result);
+                const formatId = file.name.toLowerCase().endsWith('.gpl') ? 'gpl' : 'json';
+                const colors = PaletteFormats[formatId].parse(e.target.result);
                 this.paletteDIV.innerHTML = '';
                 this.paletteDIV.ColorPalette.clearPalette();
-                json.forEach(color => {
-                    //** check if fiels are present */
-                    if (color.name || color.hex) {
-                        const aColor = new Color(color.hex, color.name);
-                        const aColorCard = new ColorCard(aColor, ColorContext.Palette);
-                        this.paletteDIV.appendChild(aColorCard);
-                        this.paletteDIV.ColorPalette.addColorToPalette(aColor);
-
-                    }
-                    /** check for fiels Title , Hexcolor for backward compatibility */
-                    if (color.Title && color.Hexcolor) {
-                        const aColor = new Color(color.Hexcolor, color.Title);
-                        const aColorCard = new ColorCard(aColor, ColorContext.Palette);
-                        this.paletteDIV.appendChild(aColorCard);
-                        this.paletteDIV.ColorPalette.addColorToPalette(aColor);
-                    }
+                colors.forEach(color => {
+                    const aColor = new Color(color.hex, color.name);
+                    const aColorCard = new ColorCard(aColor, ColorContext.Palette);
+                    this.paletteDIV.appendChild(aColorCard);
+                    this.paletteDIV.ColorPalette.addColorToPalette(aColor);
                 });
                 this.paletteDIV.isCommited = false;
                 this.paletteDIV.dispatchEvent(new CustomEvent('colorPaletteChange', { detail: false }));

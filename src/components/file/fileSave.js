@@ -1,8 +1,9 @@
 import { Tool } from '../tool.js';
+import { PaletteFormats } from './paletteFormats.js';
 import toolBtIcon from './save.png';
 import './file.css';
 
-const DEFAULT_FILE_NAME = "ColorPkrPalette.json";
+const DEFAULT_FILE_BASENAME = "ColorPkrPalette";
 
 class SaveTool extends Tool {
     constructor() {
@@ -11,6 +12,12 @@ class SaveTool extends Tool {
     <div class="dialogTool" id="saveTool">
         <h2>Save Palette</h2>
         <form action="" id="formSave">
+            <div>
+                <label for="inFileFormat">File format</label>
+                <select id="inFileFormat" name="inFileFormat">
+                    ${Object.entries(PaletteFormats).map(([id, format]) => `<option value="${id}">${format.label}</option>`).join('')}
+                </select>
+            </div>
             <div>
                 <label for="inExclColor">Exclude color</label>
                 <input type="checkbox" id="inExclColor" name="inExclColor" checked />
@@ -46,7 +53,9 @@ class SaveTool extends Tool {
                 if ((!inExclColorChecked) || (inExcludedColorHex != card._color._hex)) jsonData.push(colorObj)
             });
 
-            this.#download(JSON.stringify(jsonData), DEFAULT_FILE_NAME, "text/plain");
+            const formatId = this.toolDiv.querySelector('#inFileFormat').value;
+            const format = PaletteFormats[formatId];
+            this.#download(format.write(jsonData), `${DEFAULT_FILE_BASENAME}${format.extension}`, format.mimeType);
             //** display a message for 2second before closing the dialog    */
             const message = document.createElement('div');
             message.classList.add('message');
