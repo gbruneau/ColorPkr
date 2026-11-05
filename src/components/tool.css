@@ -47,9 +47,10 @@
   line-height: 50px;
 }
 
-.toolBarButton:hover , 
+.toolBarButton:hover ,
 .dialogTool input[type="file"]::file-selector-button:hover ,
 .dialogTool input[type="button"]:hover ,
+.dialogTool select:hover ,
 .dialogTool a:hover {
   background: linear-gradient(120deg,
       rgba(255, 0, 0, 1) 0%,
@@ -201,6 +202,25 @@
   width: 4em;
   height: 2em;
   font-size: 0.5em
+}
+
+/** dialog tool select */
+.dialogTool select {
+  cursor: pointer;
+  width: auto;
+  height: 2em;
+  font-size: 0.5em;
+  padding: 0 0.5em;
+  margin: 0;
+  border: none;
+  border-radius: 10px;
+  background-color: #444;
+  color: white;
+}
+
+.dialogTool select option {
+  background-color: #444;
+  color: white;
 }
 
 /* ============================================================================ */
